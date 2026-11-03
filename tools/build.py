@@ -52,14 +52,14 @@ PAGES = {
     "termo-avila": {
         "part": "hydro", "key": "termo", "name": "Termo Ávila",
         "title": "Termo Ávila · Termo de acero con asa, 890 ml | Arraigo Venezuela",
-        "description": "Termo de acero 304 de doble pared, 890 ml, con pitillo y tapa con seguro. Frío 12 h, calor 6 h. Llega en caja de regalo. $19 en divisas.",
+        "description": "Termo de acero 304 de doble pared, 890 ml, con pitillo y tapa con seguro. Frío 12 h, calor 6 h. Llega en caja de regalo. En promoción: $15 en divisas hasta el 17/11.",
         "faq": ["termo_frio", "termo_derrame", "termo_regalo", "termo_lavar", "entregan", "pagos"],
         "product": {
             "@type": "Product", "name": "Termo Ávila",
             "description": "Termo de acero 304 de doble pared al vacío, 890 ml, con asa, pitillo y tapa con seguro. Frío 12 h, calor 6 h. Llega en caja de regalo.",
             "image": [SITE + "img2/p-jug.webp"], "brand": SELLER, "sku": "ARR-TERMO-AV", "color": "Ávila",
             "material": "Acero inoxidable 304",
-            "offers": {"@type": "Offer", "price": "19.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "termo-avila/"},
+            "offers": {"@type": "Offer", "price": "15.00", "priceValidUntil": "2026-11-17", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "termo-avila/"},
         },
     },
     "sombrero-cristofue": {

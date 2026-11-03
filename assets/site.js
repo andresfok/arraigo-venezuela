@@ -35,6 +35,8 @@ const PRODUCTS = [
       { id:"cielo",       sku:"ARR-MAREA-CI", name:"Cielo",       hex:"#2D9CEA", img:"img2/p-cielo.webp", note:"La mañana antes del sol", stock:null }
     ]},
   { id:"hydro-jug", name:["Termo","Ávila"], kind:"Con asa · 890 ml", line:"Para el que sale temprano y vuelve tarde. Lo cuelgas de la mano y te acompaña todo el día.", price:19, priceBs:23,
+    /* Promoción: se aplica sola hasta la fecha "until" (incluida, hora de Venezuela) y luego vuelve al precio normal */
+    promo:{ price:15, priceBs:20, until:"2026-11-17" },
     variants:[ { id:"avila", sku:"ARR-TERMO-AV", name:"Ávila", hex:"#2F4A3F", img:"img2/p-jug.webp", note:"El mediodía en la montaña", stock:null } ],
     /* Colección "Un día en la montaña": colores que vienen. Al llegar, muévelos a variants con su foto y SKU. */
     soon:[ { name:"Neblina", hex:"#7D8896" }, { name:"Atardecer", hex:"#C8643C" }, { name:"Anochecer", hex:"#1F2B57" } ]},
@@ -63,8 +65,11 @@ const save = () => { try { localStorage.setItem("arraigo-cart", JSON.stringify(c
 const selected = {}; PRODUCTS.forEach(p => selected[p.id] = p.variants[0].id);
 const selSize = {}; PRODUCTS.forEach(p => { if (p.sizes) selSize[p.id] = p.sizes[0].id; });
 const findS = (p, sid) => p.sizes ? (p.sizes.find(z => z.id === sid) || p.sizes[0]) : null;
-const unitPrice = (p, z) => (z && z.price != null) ? z.price : p.price;
-const unitPriceBs = (p, z) => (z && z.priceBs != null) ? z.priceBs : p.priceBs;
+const todayVE = () => new Date(Date.now() - 4*3600e3).toISOString().slice(0,10);
+const promoOn = p => !!(p && p.promo && todayVE() <= p.promo.until);
+const promoUntil = p => { const [y,m,d] = p.promo.until.split("-"); return `${+d}/${+m}`; };
+const unitPrice = (p, z) => (z && z.price != null) ? z.price : (promoOn(p) ? p.promo.price : p.price);
+const unitPriceBs = (p, z) => (z && z.priceBs != null) ? z.priceBs : (promoOn(p) ? p.promo.priceBs : p.priceBs);
 const isBsPay = pay => (CONFIG.bsPayments||[]).includes(pay);
 let payChoice = CONFIG.payments[0];
 const priceOf = (p, z, pay) => isBsPay(pay) ? unitPriceBs(p, z) : unitPrice(p, z);
@@ -92,7 +97,10 @@ function priceBlock(p, z){
   const bs = b==null ? "" : (BCV
     ? `<span class="pp alt"><span class="price">${fmtBs(b*BCV.rate)}</span><small>en bolívares · ${fmt(b)} a tasa BCV</small></span>`
     : `<span class="pp alt"><span class="price">${fmt(b)}</span><small>en bolívares, tasa BCV</small></span>`);
-  return `<span class="pp"><span class="price">${fmt(d)}</span><small>en divisas</small></span>${bs}`;
+  const promo = !z && promoOn(p);
+  const tag = promo ? `<span class="promo-tag">Promoción hasta el ${promoUntil(p)}</span>` : "";
+  const was = promo ? `<s class="was">${fmt(p.price)}</s>` : "";
+  return `${tag}<span class="pp"><span class="price">${fmt(d)}</span>${was}<small>en divisas</small></span>${bs}`;
 }
 const skuOf = (v, z) => z ? `${v.sku}-${z.code}` : v.sku;
 const dimsTxt = z => z && z.dims ? `${z.dims.join(" × ")} cm` : "";
@@ -212,7 +220,7 @@ function renderDay(){
     if(!d.length){ el.textContent=""; return; }
     const from=(p.sizes&&d.length>1)?"Desde ":"";
     const mb=b.length?Math.min(...b):null;
-    el.innerHTML=`${from}${fmt(Math.min(...d))}<small>${mb==null?"":(BCV?`${from}${fmtBs(mb*BCV.rate)} en bolívares`:`${fmt(mb)} en Bs (BCV)`)}</small>`;
+    el.innerHTML=`${from}${fmt(Math.min(...d))}${!p.sizes&&promoOn(p)?` <s class="was">${fmt(p.price)}</s> <span class="promo-tag">Promo</span>`:""}<small>${mb==null?"":(BCV?`${from}${fmtBs(mb*BCV.rate)} en bolívares`:`${fmt(mb)} en Bs (BCV)`)}</small>`;
   });
 }
 
