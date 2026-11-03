@@ -11,15 +11,15 @@ const CONFIG = {
   bcvRateUrl: "https://andresfok.github.io/bcv-rate-pull/rate.json",  // tasa BCV diaria (proyecto bcv-rate-pull)
   bcvMaxAgeDays: 3,             // si la tasa tiene más días, no se muestran montos en Bs
   shipping: ["Delivery La Guaira", "Delivery Caracas", "Retiro en Punta de Mulatos"],
-  // Integración futura con importador-venezuela:
   cristofueAudio: "media/cristofue.mp3",  // Grabación XC1183815 de Paola Facundo (xeno-canto), usada con su permiso para uso comercial. null oculta el botón.
-  ordersEndpoint: null,         // ej: "https://api.tudominio.com/orders"  (POST del pedido)
-  inventoryEndpoint: null       // ej: "https://api.tudominio.com/inventory?brand=arraigo" (GET stock por SKU)
+  // Conexión con inventario-vzla. null = la web funciona sola, sin stock ni registro de pedidos.
+  // Al desplegarlo, poner la URL base, ej: "https://inventario-vzla.vercel.app"
+  importadorUrl: null
 };
 
 /* price = precio en divisas (efectivo, Zelle, USDT). priceBs = precio en bolívares, en USD a tasa BCV del día. Ambos con IVA.
    price: null = aún sin precio publicado (se confirma por WhatsApp)
-   stock: null = no se muestra · 0 = agotado · n = unidades disponibles */
+   El stock no vive aquí: lo publica inventario-vzla por SKU completo (ARR-MAREA-CI-G). Ver loadInventory(). */
 const PRODUCTS = [
   { id:"tote-marea", name:["Tote","Marea"], kind:"Tote Marea", line:"El bolso que agarras sin pensarlo: le cabe todo, se para solo y se lava con agua.", price:null,
     /* Tamaños: precio y peso por tamaño. Para vender el pequeño (450 g), quita las // de su línea. */
@@ -30,18 +30,18 @@ const PRODUCTS = [
       // { id:"pequeno", code:"P", name:"Pequeño", weight:450, dims:[28,21,11], fits:"Para lo básico: cartera, teléfono, llaves y lentes.", price:null },
     ],
     variants:[
-      { id:"verde-palma", sku:"ARR-MAREA-VP", name:"Verde Palma", hex:"#1E9A5E", img:"img2/p-verde.webp", note:"La sombra del cocotero al mediodía", stock:null },
-      { id:"coral",       sku:"ARR-MAREA-CO", name:"Coral",       hex:"#EF5A49", img:"img2/p-coral.webp", note:"Las flores de la costa", stock:null },
-      { id:"cielo",       sku:"ARR-MAREA-CI", name:"Cielo",       hex:"#2D9CEA", img:"img2/p-cielo.webp", note:"La mañana antes del sol", stock:null }
+      { id:"verde-palma", sku:"ARR-MAREA-VP", name:"Verde Palma", hex:"#1E9A5E", img:"img2/p-verde.webp", note:"La sombra del cocotero al mediodía" },
+      { id:"coral",       sku:"ARR-MAREA-CO", name:"Coral",       hex:"#EF5A49", img:"img2/p-coral.webp", note:"Las flores de la costa" },
+      { id:"cielo",       sku:"ARR-MAREA-CI", name:"Cielo",       hex:"#2D9CEA", img:"img2/p-cielo.webp", note:"La mañana antes del sol" }
     ]},
   { id:"hydro-jug", name:["Termo","Ávila"], kind:"Con asa · 890 ml", line:"Para el que sale temprano y vuelve tarde. Lo cuelgas de la mano y te acompaña todo el día.", price:19, priceBs:23,
     /* Promoción: se aplica sola hasta la fecha "until" (incluida, hora de Venezuela) y luego vuelve al precio normal */
     promo:{ price:15, priceBs:20, until:"2026-11-17" },
-    variants:[ { id:"avila", sku:"ARR-TERMO-AV", name:"Ávila", hex:"#2F4A3F", img:"img2/p-jug.webp", note:"El mediodía en la montaña", stock:null } ],
+    variants:[ { id:"avila", sku:"ARR-TERMO-AV", name:"Ávila", hex:"#2F4A3F", img:"img2/p-jug.webp", note:"El mediodía en la montaña" } ],
     /* Colección "Un día en la montaña": colores que vienen. Al llegar, muévelos a variants con su foto y SKU. */
     soon:[ { name:"Neblina", hex:"#7D8896" }, { name:"Atardecer", hex:"#C8643C" }, { name:"Anochecer", hex:"#1F2B57" } ]},
   { id:"tropical-wings", name:["Sombrero","Cristofué"], kind:"Tejido natural · Ala ancha", line:"Sombra de verdad para los días de sol fuerte, con el cristofué escondido bajo el ala.", price:18, priceBs:23,
-    variants:[ { id:"cristofue", sku:"ARR-SOMB-CR", name:"Tejido natural", hex:"#C9A46A", img:"img2/p-hat.webp", note:"Con parche bordado y estampado bajo el ala", stock:null } ]}
+    variants:[ { id:"cristofue", sku:"ARR-SOMB-CR", name:"Tejido natural", hex:"#C9A46A", img:"img2/p-hat.webp", note:"Con parche bordado y estampado bajo el ala" } ]}
 ];
 
 const IG_POSTS = ["img/ig-marea.jpg","img/ig-esenciales.jpg","img/ig-coral.jpg"];
@@ -108,10 +108,15 @@ const kg = g => (g/1000).toLocaleString("es-VE",{minimumFractionDigits:g%1000?2:
 
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"),2200); }
 
-function stockLabel(v){
-  if (v.stock === null || v.stock === undefined) return "";
-  if (v.stock <= 0) return '<span class="stock out">Agotado</span>';
-  if (v.stock <= 5) return `<span class="stock">Quedan ${v.stock}</span>`;
+/* Stock por SKU completo (con talla), tal como lo publica el inventario: {sku:{stock, enCamino}}.
+   Sin dato para un SKU no se muestra nada y se puede pedir igual. */
+let STOCK = {};
+const stockOf = (v, z) => STOCK[skuOf(v, z)] || null;
+const isOut = (v, z) => { const s = stockOf(v, z); return !!s && s.stock <= 0 && s.enCamino <= 0; };
+function stockLabel(v, z){
+  const s = stockOf(v, z); if (!s) return "";
+  if (s.stock <= 0) return s.enCamino > 0 ? '<span class="stock">Llega pronto</span>' : '<span class="stock out">Agotado</span>';
+  if (s.stock <= 5) return `<span class="stock">Quedan ${s.stock}</span>`;
   return '<span class="stock">Disponible</span>';
 }
 
@@ -121,8 +126,8 @@ function renderGrid(){
     const v = findV(p, selected[p.id]);
     const sw = p.variants.length > 1 ? `<div class="swatches" role="group" aria-label="Color">${p.variants.map(x=>`<button class="sw" style="--c:${x.hex}" aria-label="${x.name}" aria-pressed="${x.id===v.id}" data-sw="${p.id}:${x.id}"></button>`).join("")}<span class="sw-name">${v.name}</span></div>`
       : `<div class="swatches"><span class="sw" style="--c:${v.hex}" aria-hidden="true"></span><span class="sw-name">${v.name}</span></div>`;
-    const out = v.stock !== null && v.stock !== undefined && v.stock <= 0;
     const z = findS(p, selSize[p.id]);
+    const out = isOut(v, z);
     const sizes = p.sizes ? `<div class="sizes" role="group" aria-label="Tamaño">${p.sizes.map(x=>`<button class="sz" aria-pressed="${x.id===z.id}" data-sz="${p.id}:${x.id}">${x.name}<small>${dimsTxt(x)}</small><small>${x.weight.toLocaleString("es-VE")} g</small></button>`).join("")}</div>` : "";
     const price = unitPrice(p, z);
     return `<article class="card" id="card-${p.id}">
@@ -133,7 +138,7 @@ function renderGrid(){
         ${sw}
         ${sizes}
         <div class="buy">
-          <div class="prices">${priceBlock(p,z)}${stockLabel(v)}</div>
+          <div class="prices">${priceBlock(p,z)}${stockLabel(v, z)}</div>
           <button class="btn btn-ink" data-add="${p.id}:${v.id}" ${out?"disabled":""}>${out?"Agotado":"Agregar"}</button>
         </div>
       </div></article>`;
@@ -144,14 +149,14 @@ function renderMarea(){
   if(!$("#mareaPicker")) return;
   const p = findP("tote-marea");
   const v = findV(p, selected[p.id]); const z = findS(p, selSize[p.id]); const price = unitPrice(p, z);
-  const out = v.stock !== null && v.stock !== undefined && v.stock <= 0;
+  const out = isOut(v, z);
   $("#mareaPicker").innerHTML = `
     <div class="pk-stage"><img class="${changed===p.id?"swap":""}" src="${v.img}" alt="Tote Marea color ${v.name}" width="1000" height="1000"></div>
     <div class="pk-name"><b>${v.name}</b><small>${v.note}</small></div>
     <div class="pk-row"><span>Color</span><div class="pk-colors" role="group" aria-label="Color">${p.variants.map(x=>`<button class="sw" style="--c:${x.hex}" aria-label="${x.name}" aria-pressed="${x.id===v.id}" data-sw="${p.id}:${x.id}"></button>`).join("")}</div></div>
     <div class="pk-row"><span>Tamaño</span><div class="sizes" role="group" aria-label="Tamaño">${p.sizes.map(x=>`<button class="sz" aria-pressed="${x.id===z.id}" data-sz="${p.id}:${x.id}">${x.name}<small>${dimsTxt(x)}</small><small>${x.weight.toLocaleString("es-VE")} g</small></button>`).join("")}</div>
       <p class="pk-fit"><b>${z.name}: ${dimsTxt(z)}</b> <span>(ancho × alto × fondo)</span><br>${z.fits}</p></div>
-    <div class="pk-buy"><div class="prices">${priceBlock(p,z)}${stockLabel(v)}</div>
+    <div class="pk-buy"><div class="prices">${priceBlock(p,z)}${stockLabel(v, z)}</div>
       <button class="btn btn-sun" data-add="${p.id}:${v.id}" ${out?"disabled":""}>${out?"Agotado":"Agregar al carrito"}</button></div>`;
 }
 
@@ -171,14 +176,14 @@ function renderSizeBar(){
 function renderJug(){
   if(!$("#jugPicker")) return;
   const p = findP("hydro-jug"); const v = findV(p, selected[p.id]);
-  const out = v.stock !== null && v.stock !== undefined && v.stock <= 0;
+  const out = isOut(v, null);
   $("#jugPicker").innerHTML = `
     <div class="pk-stage light"><img src="${v.img}" alt="Termo Ávila color ${v.name}" width="1000" height="1000"></div>
     <div class="pk-name"><b>${v.name}</b><small>${v.note}</small></div>
     <div class="pk-row"><span>Color</span><div class="pk-colors" role="group" aria-label="Color">${p.variants.map(x=>`<button class="sw" style="--c:${x.hex}" aria-label="${x.name}" aria-pressed="true"></button>`).join("")}</div>
       <div class="pk-soon"><span>Próximamente</span>${(p.soon||[]).map(x=>`<a href="${waLink(`¡Hola Arraigo! Avísenme cuando llegue el Termo Ávila color ${x.name}.`)}" target="_blank" rel="noopener"><i style="--c:${x.hex}"></i>${x.name}<small>Avísame</small></a>`).join("")}</div></div>
     <div class="pk-row"><span>Capacidad</span><p class="pk-capt">890 ml <small>· 30 oz</small></p></div>
-    <div class="pk-buy"><div class="prices">${priceBlock(p,null)}${stockLabel(v)}</div>
+    <div class="pk-buy"><div class="prices">${priceBlock(p,null)}${stockLabel(v, null)}</div>
       <button class="btn btn-sun" data-add="${p.id}:${v.id}" ${out?"disabled":""}>${out?"Agotado":"Agregar al carrito"}</button></div>`;
 }
 /* Unboxing video: plays only while visible, never with reduced motion */
@@ -193,14 +198,14 @@ let hatView="frente", hatSwap=false;
 function renderHat(){
   if(!$("#hatPicker")) return;
   const p = findP("tropical-wings"); const v = findV(p, selected[p.id]);
-  const out = v.stock !== null && v.stock !== undefined && v.stock <= 0;
+  const out = isOut(v, null);
   $("#hatPicker").innerHTML = `
     <div class="pk-stage light"><img class="${hatSwap?"swap":""}" src="${hatView==="ala"?BASE+"img2/p-hat-under.webp":v.img}" alt="${hatView==="ala"?"Interior del ala del Sombrero Cristofué, con estampado tropical":"Sombrero Cristofué tejido, con el parche del cristofué"}" width="1000" height="1000"></div>
     <div class="pk-row"><span>Ver</span><div class="sizes" role="group" aria-label="Vista">${[["frente","Frente","El parche bordado"],["ala","Bajo el ala","El estampado"]].map(([id,n,d])=>`<button class="sz" aria-pressed="${hatView===id}" data-hatview="${id}">${n}<small>${d}</small></button>`).join("")}</div></div>
     <div class="pk-name"><b>${v.name}</b><small>${v.note}</small></div>
     <div class="pk-row"><span>Talla</span><p class="pk-capt">Única <small>· 56–58 cm</small></p>
       <p class="pk-fit">¿Te queda? Mide con una cinta métrica alrededor de la cabeza, justo encima de las cejas y las orejas. Si da entre 56 y 58 cm, es tu talla.</p></div>
-    <div class="pk-buy"><div class="prices">${priceBlock(p,null)}${stockLabel(v)}</div>
+    <div class="pk-buy"><div class="prices">${priceBlock(p,null)}${stockLabel(v, null)}</div>
       <button class="btn btn-sun" data-add="${p.id}:${v.id}" ${out?"disabled":""}>${out?"Agotado":"Agregar al carrito"}</button></div>`;
 }
 /* Canto del cristofué: el botón aparece solo cuando CONFIG.cristofueAudio tiene un archivo */
@@ -228,8 +233,8 @@ function count(){ return cart.reduce((a,i)=>a+i.qty,0); }
 
 function add(pid, vid, qty=1){
   const p=findP(pid), v=p && findV(p,vid); if(!v) return;
-  if (v.stock !== null && v.stock !== undefined && v.stock <= 0) { toast(`${p.name.join(" ")} ${v.name} está agotado`); return; }
   const z = findS(p, selSize[pid]); const sid = z ? z.id : null;
+  if (isOut(v, z)) { toast(`${p.name.join(" ")} ${v.name}${z?` ${z.name}`:""} está agotado`); return; }
   const it = cart.find(i=>i.pid===pid && i.vid===vid && (i.sid||null)===sid);
   if (it) it.qty += qty; else cart.push({pid,vid,sid,qty});
   save(); renderCart(); toast(`Agregado: ${p.name.join(" ")} · ${v.name}${z?` · ${z.name}`:""}`);
@@ -298,7 +303,7 @@ function buildOrder(){
   const d = readForm() || {};
   const L = lines();
   const now = new Date();
-  const id = "ARR-" + now.toISOString().slice(2,10).replace(/-/g,"") + "-" + Math.random().toString(36).slice(2,6).toUpperCase();
+  const id = "ARR-" + now.toISOString().slice(2,10).replace(/-/g,"") + "-" + Math.random().toString(36).slice(2,6).padEnd(4,"0").toUpperCase();
   return {
     id, brand:"arraigo", channel:"web", createdAt: now.toISOString(),
     type: d.mayor ? "mayor" : "detal",
@@ -334,7 +339,7 @@ function wireCheckout(){
     if(miss.length){ e.preventDefault(); err.textContent=`Completa tu ${miss.join(", ")} para enviar el pedido.`; return; }
     const o=buildOrder(); a.href=waLink(orderText(o));
     $("#msgPrev").textContent=orderText(o); $("#msgPrev").classList.add("on");
-    if (CONFIG.ordersEndpoint) { fetch(CONFIG.ordersEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(()=>{}); }
+    sendOrder(o);
   });
   $("#copyMsg").addEventListener("click",()=>{
     const miss=validate(); if(miss.length){ err.textContent=`Completa tu ${miss.join(", ")} para copiar el pedido.`; return; }
@@ -359,14 +364,27 @@ document.addEventListener("click",e=>{
 $("#openCart").onclick=openCart; $("#closeCart").onclick=closeCart; $("#scrim").onclick=closeCart;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeCart(); });
 
-/* Inventario en vivo (cuando importador-venezuela exponga el endpoint) */
+/* Conexión con inventario-vzla: registra el pedido y lee el stock por SKU.
+   El pedido va como text/plain para que el navegador no haga preflight y con keepalive
+   para que llegue aunque la página ya se esté yendo a WhatsApp. El precio NO viene del
+   inventario: la web maneja sus dos listas (divisas y BCV) y las promociones. */
+const sentOrders = new Set();
+function sendOrder(o){
+  if (!CONFIG.importadorUrl || sentOrders.has(o.id)) return;
+  sentOrders.add(o.id);
+  try { fetch(CONFIG.importadorUrl + "/api/tienda/pedidos", { method:"POST", mode:"cors", keepalive:true,
+    headers:{ "Content-Type":"text/plain;charset=UTF-8" }, body: JSON.stringify(o) }).catch(()=>{}); } catch(e){}
+}
 async function loadInventory(){
-  if(!CONFIG.inventoryEndpoint) return;
-  try{
-    const r = await fetch(CONFIG.inventoryEndpoint); const data = await r.json(); // [{sku, stock, price?}]
-    data.forEach(row=>PRODUCTS.forEach(p=>p.variants.forEach(v=>{ if(v.sku===row.sku){ v.stock=row.stock; if(row.price!=null) p.price=row.price; } })));
+  if (!CONFIG.importadorUrl) return;
+  try {
+    const r = await fetch(CONFIG.importadorUrl + "/api/tienda/stock?marca=arraigo");
+    if (!r.ok) return;
+    const data = await r.json(); // [{sku, stock, enCamino}]
+    if (!Array.isArray(data)) return;
+    STOCK = {}; data.forEach(row => { if (row && row.sku) STOCK[row.sku] = { stock: +row.stock || 0, enCamino: +row.enCamino || 0 }; });
     renderGrid(); renderMarea(); renderJug(); renderHat(); renderCart();
-  }catch(e){}
+  } catch(e) {}
 }
 
 /* static bits (cada página tiene solo algunas de estas piezas) */
