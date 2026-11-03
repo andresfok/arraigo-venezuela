@@ -27,7 +27,7 @@ ORG = {
     "taxID": "J-508703294",
     "areaServed": [{"@type": "City", "name": "La Guaira"}, {"@type": "City", "name": "Caracas"}],
     "sameAs": ["https://www.instagram.com/arraigo.ve/"],
-    "contactPoint": {"@type": "ContactPoint", "telephone": "+1-727-999-1429", "contactType": "sales", "availableLanguage": "es"},
+    "contactPoint": {"@type": "ContactPoint", "telephone": "+58-422-099-0931", "contactType": "sales", "availableLanguage": "es"},
 }
 SELLER = {"@id": SITE + "#arraigo"}
 INSTOCK = "https://schema.org/InStock"

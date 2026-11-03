@@ -2,7 +2,7 @@
    CONFIGURACIÓN — edita aquí
    ============================================================ */
 const CONFIG = {
-  whatsapp: "17279991429",      // número con código de país, solo dígitos
+  whatsapp: "584220990931",      // número con código de país, solo dígitos
   instagram: "https://www.instagram.com/arraigo.ve/",  // @arraigo.ve
   rif: "J-508703294",
   currency: "USD",
