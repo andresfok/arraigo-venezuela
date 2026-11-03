@@ -65,14 +65,14 @@ PAGES = {
     "sombrero-cristofue": {
         "part": "wings", "key": "sombrero", "name": "Sombrero Cristofué",
         "title": "Sombrero Cristofué · Sombrero tejido de ala ancha | Arraigo Venezuela",
-        "description": "Sombrero tejido de ala ancha con el cristofué bordado y estampado tropical bajo el ala. Talla única 56–58 cm. $23 en divisas. Delivery en La Guaira y Caracas.",
+        "description": "Sombrero tejido de ala ancha con el cristofué bordado y estampado tropical bajo el ala. Talla única 56–58 cm. $18 en divisas. Delivery en La Guaira y Caracas.",
         "faq": ["sombrero_talla", "sombrero_parche", "sombrero_limpia", "entregan", "pagos"],
         "product": {
             "@type": "Product", "name": "Sombrero Cristofué",
             "description": "Sombrero tejido de ala ancha con parche bordado del cristofué y estampado tropical bajo el ala. Talla única 56–58 cm, cordón ajustable.",
             "image": [SITE + "img2/p-hat.webp", SITE + "img2/p-hat-under.webp"], "brand": SELLER, "sku": "ARR-SOMB-CR",
             "material": "Fibra natural tejida", "size": "56–58 cm",
-            "offers": {"@type": "Offer", "price": "23.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "sombrero-cristofue/"},
+            "offers": {"@type": "Offer", "price": "18.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "sombrero-cristofue/"},
         },
     },
 }

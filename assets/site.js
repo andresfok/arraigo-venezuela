@@ -40,7 +40,7 @@ const PRODUCTS = [
     variants:[ { id:"avila", sku:"ARR-TERMO-AV", name:"Ávila", hex:"#2F4A3F", img:"img2/p-jug.webp", note:"El mediodía en la montaña", stock:null } ],
     /* Colección "Un día en la montaña": colores que vienen. Al llegar, muévelos a variants con su foto y SKU. */
     soon:[ { name:"Neblina", hex:"#7D8896" }, { name:"Atardecer", hex:"#C8643C" }, { name:"Anochecer", hex:"#1F2B57" } ]},
-  { id:"tropical-wings", name:["Sombrero","Cristofué"], kind:"Tejido natural · Ala ancha", line:"Sombra de verdad para los días de sol fuerte, con el cristofué escondido bajo el ala.", price:23, priceBs:28,
+  { id:"tropical-wings", name:["Sombrero","Cristofué"], kind:"Tejido natural · Ala ancha", line:"Sombra de verdad para los días de sol fuerte, con el cristofué escondido bajo el ala.", price:18, priceBs:23,
     variants:[ { id:"cristofue", sku:"ARR-SOMB-CR", name:"Tejido natural", hex:"#C9A46A", img:"img2/p-hat.webp", note:"Con parche bordado y estampado bajo el ala", stock:null } ]}
 ];
 
