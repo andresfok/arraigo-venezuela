@@ -14,7 +14,7 @@ const CONFIG = {
   cristofueAudio: "media/cristofue.mp3",  // Grabación XC1183815 de Paola Facundo (xeno-canto), usada con su permiso para uso comercial. null oculta el botón.
   // Conexión con inventario-vzla. null = la web funciona sola, sin stock ni registro de pedidos.
   // Al desplegarlo, poner la URL base, ej: "https://inventario-vzla.vercel.app"
-  importadorUrl: null
+  importadorUrl: "https://www.tuimportador-venezuela.com"
 };
 
 /* price = precio en divisas (efectivo, Zelle, USDT). priceBs = precio en bolívares, en USD a tasa BCV del día. Ambos con IVA.
