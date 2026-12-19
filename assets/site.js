@@ -10,7 +10,7 @@ const CONFIG = {
   bsPayments: ["Pago Móvil"],   // estos métodos usan el precio en bolívares (tasa BCV)
   bcvRateUrl: "https://andresfok.github.io/bcv-rate-pull/rate.json",  // tasa BCV diaria (proyecto bcv-rate-pull)
   bcvMaxAgeDays: 3,             // si la tasa tiene más días, no se muestran montos en Bs
-  shipping: ["Delivery La Guaira", "Delivery Caracas", "Retiro en Punta de Mulatos"],
+  shipping: ["Delivery La Guaira", "Delivery Caracas", "Retiro en Punta de Mulatos", "Retiro en Chacao"],
   cristofueAudio: "media/cristofue.mp3",  // Grabación XC1183815 de Paola Facundo (xeno-canto), usada con su permiso para uso comercial. null oculta el botón.
   // Conexión con inventario-vzla. null = la web funciona sola, sin stock ni registro de pedidos.
   // Al desplegarlo, poner la URL base, ej: "https://inventario-vzla.vercel.app"
@@ -234,6 +234,7 @@ function add(pid, vid, qty=1){
   const z = findS(p, selSize[pid]); const sid = z ? z.id : null;
   if (isOut(v, z)) { toast(`${p.name.join(" ")} ${v.name}${z?` ${z.name}`:""} está agotado`); return; }
   const it = cart.find(i=>i.pid===pid && i.vid===vid && (i.sid||null)===sid);
+  done = null;
   if (it) it.qty += qty; else cart.push({pid,vid,sid,qty});
   save(); renderCart(); toast(`Agregado: ${p.name.join(" ")} · ${v.name}${z?` · ${z.name}`:""}`);
 }
@@ -242,9 +243,32 @@ function lines(){
   return cart.map(i=>{ const p=findP(i.pid), v=p&&findV(p,i.vid); if(!p||!v) return null; const z=findS(p,i.sid); return {...i,p,v,z,price:priceOf(p,z,payChoice),sku:skuOf(v,z),label:v.name+(z?` · ${z.name} (${dimsTxt(z)})`:"")}; }).filter(Boolean);
 }
 
+/* Confirmación que se muestra al enviar un pedido.
+   received: null = registrando, true = quedó registrado en el inventario, false = no hubo respuesta */
+let done = null;
+function renderDone(){
+  const ok = done.received;
+  const title = ok === null ? "Registrando tu pedido…" : ok ? "¡Listo! Tu pedido está confirmado" : "Falta un paso";
+  const text = ok === null ? "Un momento." : ok
+    ? "Recibimos tu pedido. Alguien de Arraigo te contactará pronto."
+    : "Envía el mensaje en WhatsApp para completar tu pedido. Alguien de Arraigo te contactará pronto.";
+  $("#cartBody").innerHTML = `<div class="empty" role="status">${bloomSvg}<b>${title}</b><span>${text}</span><small>Pedido ${done.id}</small></div>`;
+  $("#cartFoot").innerHTML = `<a class="btn ${ok === false ? "btn-sun" : "btn-ghost"}" href="${done.href}" target="_blank" rel="noopener">Abrir WhatsApp de nuevo</a>
+    <button class="btn btn-ink" type="button" id="doneClose">Seguir comprando</button>`;
+  $("#doneClose").onclick = () => { done = null; renderCart(); closeCart(); };
+}
+function confirmOrder(o, href){
+  const sent = sendOrder(o);
+  done = { id:o.id, href, received:null };
+  cart = []; save(); renderCart();
+  const mine = done;
+  sent.then(ok => { mine.received = ok; if (done === mine) renderCart(); });
+}
+
 function renderCart(){
   $("#cartCount").textContent = count();
   const L = lines();
+  if (!L.length && done) { renderDone(); return; }
   if (!L.length){
     $("#cartBody").innerHTML = `<div class="empty">${bloomSvg}<b>Tu carrito está vacío</b><span>Elige un color y toca Agregar.</span><a class="btn btn-ink" href="#tienda" id="goShop">Ir a la tienda</a></div>`;
     $("#cartFoot").innerHTML = "";
@@ -336,8 +360,8 @@ function wireCheckout(){
     const miss=validate();
     if(miss.length){ e.preventDefault(); err.textContent=`Completa tu ${miss.join(", ")} para enviar el pedido.`; return; }
     const o=buildOrder(); a.href=waLink(orderText(o));
-    $("#msgPrev").textContent=orderText(o); $("#msgPrev").classList.add("on");
-    sendOrder(o);
+    /* Espera a que el navegador abra WhatsApp antes de quitar el enlace de la pantalla */
+    const href=a.href; setTimeout(()=>confirmOrder(o, href), 0);
   });
   $("#copyMsg").addEventListener("click",()=>{
     const miss=validate(); if(miss.length){ err.textContent=`Completa tu ${miss.join(", ")} para copiar el pedido.`; return; }
@@ -367,11 +391,13 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeCart(); });
    para que llegue aunque la página ya se esté yendo a WhatsApp. El precio NO viene del
    inventario: la web maneja sus dos listas (divisas y BCV) y las promociones. */
 const sentOrders = new Set();
+/* Devuelve true solo si el inventario respondió que recibió el pedido */
 function sendOrder(o){
-  if (!CONFIG.importadorUrl || sentOrders.has(o.id)) return;
+  if (!CONFIG.importadorUrl || sentOrders.has(o.id)) return Promise.resolve(false);
   sentOrders.add(o.id);
-  try { fetch(CONFIG.importadorUrl + "/api/tienda/pedidos", { method:"POST", mode:"cors", keepalive:true,
-    headers:{ "Content-Type":"text/plain;charset=UTF-8" }, body: JSON.stringify(o) }).catch(()=>{}); } catch(e){}
+  try { return fetch(CONFIG.importadorUrl + "/api/tienda/pedidos", { method:"POST", mode:"cors", keepalive:true,
+    headers:{ "Content-Type":"text/plain;charset=UTF-8" }, body: JSON.stringify(o) }).then(r=>r.ok).catch(()=>false); }
+  catch(e){ return Promise.resolve(false); }
 }
 async function loadInventory(){
   if (!CONFIG.importadorUrl) return;
