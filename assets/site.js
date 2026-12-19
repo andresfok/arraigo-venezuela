@@ -25,8 +25,8 @@ const PRODUCTS = [
     /* Tamaños: precio y peso por tamaño. Para vender el pequeño (450 g), quita las // de su línea. */
     sizes:[
       /* dims: ancho × alto × fondo en cm */
-      { id:"grande",  code:"G", name:"Grande",  weight:1300, dims:[48,34,23], fits:"Cabe una laptop de 15\", el mercado de la semana o todo lo de un día de playa.", price:33, priceBs:40 },
-      { id:"mediano", code:"M", name:"Mediano", weight:820,  dims:[38,31,13], fits:"Cabe una laptop de 13\", un cuaderno y tu termo. Ideal para clases, la oficina o hacer diligencias en el banco.", price:28, priceBs:35 },
+      { id:"grande",  code:"G", name:"Grande",  weight:1300, dims:[48,34,23], fits:"Cabe una laptop de 15\", el mercado de la semana o todo lo de un día de playa.", price:27, priceBs:30 },
+      { id:"mediano", code:"M", name:"Mediano", weight:820,  dims:[38,31,13], fits:"Cabe una laptop de 13\", un cuaderno y tu termo. Ideal para clases, la oficina o hacer diligencias en el banco.", price:22, priceBs:25 },
       // { id:"pequeno", code:"P", name:"Pequeño", weight:450, dims:[28,21,11], fits:"Para lo básico: cartera, teléfono, llaves y lentes.", price:null },
     ],
     variants:[
@@ -34,13 +34,11 @@ const PRODUCTS = [
       { id:"coral",       sku:"ARR-MAREA-CO", name:"Coral",       hex:"#EF5A49", img:"img2/p-coral.webp", note:"Las flores de la costa" },
       { id:"cielo",       sku:"ARR-MAREA-CI", name:"Cielo",       hex:"#2D9CEA", img:"img2/p-cielo.webp", note:"La mañana antes del sol" }
     ]},
-  { id:"hydro-jug", name:["Termo","Ávila"], kind:"Con asa · 890 ml", line:"Para el que sale temprano y vuelve tarde. Lo cuelgas de la mano y te acompaña todo el día.", price:19, priceBs:23,
-    /* Promoción: se aplica sola hasta la fecha "until" (incluida, hora de Venezuela) y luego vuelve al precio normal */
-    promo:{ price:15, priceBs:20, until:"2026-11-17" },
+  { id:"hydro-jug", name:["Termo","Ávila"], kind:"Con asa · 890 ml", line:"Para el que sale temprano y vuelve tarde. Lo cuelgas de la mano y te acompaña todo el día.", price:13, priceBs:15,
     variants:[ { id:"avila", sku:"ARR-TERMO-AV", name:"Ávila", hex:"#2F4A3F", img:"img2/p-jug.webp", note:"El mediodía en la montaña" } ],
     /* Colección "Un día en la montaña": colores que vienen. Al llegar, muévelos a variants con su foto y SKU. */
     soon:[ { name:"Neblina", hex:"#7D8896" }, { name:"Atardecer", hex:"#C8643C" }, { name:"Anochecer", hex:"#1F2B57" } ]},
-  { id:"tropical-wings", name:["Sombrero","Cristofué"], kind:"Tejido natural · Ala ancha", line:"Sombra de verdad para los días de sol fuerte, con el cristofué escondido bajo el ala.", price:18, priceBs:23,
+  { id:"tropical-wings", name:["Sombrero","Cristofué"], kind:"Tejido natural · Ala ancha", line:"Sombra de verdad para los días de sol fuerte, con el cristofué escondido bajo el ala.", price:15, priceBs:18,
     variants:[ { id:"cristofue", sku:"ARR-SOMB-CR", name:"Tejido natural", hex:"#C9A46A", img:"img2/p-hat.webp", note:"Con parche bordado y estampado bajo el ala" } ]}
 ];
 

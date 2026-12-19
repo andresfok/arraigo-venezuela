@@ -39,7 +39,7 @@ PAGES = {
     "tote-marea": {
         "part": "marea", "key": "tote", "name": "Tote Marea",
         "title": "Tote Marea · Bolso de uso diario | Arraigo Venezuela",
-        "description": "Bolso Tote Marea en 2 tamaños y 3 colores: se lava con agua, se para solo y aguanta trote. Desde $28 en divisas. Delivery en La Guaira y Caracas.",
+        "description": "Bolso Tote Marea en 2 tamaños y 3 colores: se lava con agua, se para solo y aguanta trote. Desde $22 en divisas. Delivery en La Guaira y Caracas.",
         "faq": ["tamano", "pesado", "material", "limpia_tote", "entregan", "pagos"],
         "product": {
             "@type": "Product", "name": "Tote Marea",
@@ -47,35 +47,35 @@ PAGES = {
             "image": [SITE + "img2/p-cielo.webp", SITE + "img2/p-coral.webp", SITE + "img2/p-verde.webp"],
             "brand": SELLER, "color": "Verde Palma, Coral, Cielo",
             "offers": [
-                {"@type": "Offer", "name": "Tote Marea Grande", "sku": "ARR-MAREA-G", "price": "33.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "tote-marea/"},
-                {"@type": "Offer", "name": "Tote Marea Mediano", "sku": "ARR-MAREA-M", "price": "28.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "tote-marea/"},
+                {"@type": "Offer", "name": "Tote Marea Grande", "sku": "ARR-MAREA-G", "price": "27.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "tote-marea/"},
+                {"@type": "Offer", "name": "Tote Marea Mediano", "sku": "ARR-MAREA-M", "price": "22.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "tote-marea/"},
             ],
         },
     },
     "termo-avila": {
         "part": "hydro", "key": "termo", "name": "Termo Ávila",
         "title": "Termo Ávila · Termo de acero con asa, 890 ml | Arraigo Venezuela",
-        "description": "Termo de acero 304 de doble pared, 890 ml, con pitillo y tapa con seguro. Frío 12 h, calor 6 h. Llega en caja de regalo. En promoción: $15 en divisas hasta el 17/11.",
+        "description": "Termo de acero 304 de doble pared, 890 ml, con pitillo y tapa con seguro. Frío 12 h, calor 6 h. Llega en caja de regalo. $13 en divisas. Delivery en La Guaira y Caracas.",
         "faq": ["termo_frio", "termo_derrame", "termo_regalo", "termo_lavar", "entregan", "pagos"],
         "product": {
             "@type": "Product", "name": "Termo Ávila",
             "description": "Termo de acero 304 de doble pared al vacío, 890 ml, con asa, pitillo y tapa con seguro. Frío 12 h, calor 6 h. Llega en caja de regalo.",
             "image": [SITE + "img2/p-jug.webp"], "brand": SELLER, "sku": "ARR-TERMO-AV", "color": "Ávila",
             "material": "Acero inoxidable 304",
-            "offers": {"@type": "Offer", "price": "15.00", "priceValidUntil": "2026-11-17", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "termo-avila/"},
+            "offers": {"@type": "Offer", "price": "13.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "termo-avila/"},
         },
     },
     "sombrero-cristofue": {
         "part": "wings", "key": "sombrero", "name": "Sombrero Cristofué",
         "title": "Sombrero Cristofué · Sombrero tejido de ala ancha | Arraigo Venezuela",
-        "description": "Sombrero tejido de ala ancha con el cristofué bordado y estampado tropical bajo el ala. Talla única 56–58 cm. $18 en divisas. Delivery en La Guaira y Caracas.",
+        "description": "Sombrero tejido de ala ancha con el cristofué bordado y estampado tropical bajo el ala. Talla única 56–58 cm. $15 en divisas. Delivery en La Guaira y Caracas.",
         "faq": ["sombrero_talla", "sombrero_parche", "sombrero_limpia", "entregan", "pagos"],
         "product": {
             "@type": "Product", "name": "Sombrero Cristofué",
             "description": "Sombrero tejido de ala ancha con parche bordado del cristofué y estampado tropical bajo el ala. Talla única 56–58 cm, cordón ajustable.",
             "image": [SITE + "img2/p-hat.webp", SITE + "img2/p-hat-under.webp"], "brand": SELLER, "sku": "ARR-SOMB-CR",
             "material": "Fibra natural tejida", "size": "56–58 cm",
-            "offers": {"@type": "Offer", "price": "18.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "sombrero-cristofue/"},
+            "offers": {"@type": "Offer", "price": "15.00", "priceCurrency": "USD", "availability": INSTOCK, "seller": SELLER, "url": SITE + "sombrero-cristofue/"},
         },
     },
 }
